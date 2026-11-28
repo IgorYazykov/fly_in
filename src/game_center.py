@@ -55,13 +55,18 @@ class GameCenter():
 			if self.draw_drones:
 				self.drone_handeler.draw_drones(surface)
 
+	def go_back_to_txt_menu(self) -> None:
+		self.draw_drones = False
+		self.step = 1
+		self.change_scene('menu_txt', self.cur_dir)
+		self.current_scene.take_data()
+		self.current_scene.update_metric(self.width, self.height)
+
 	def game_click_handeler(self, mouse_pos: tuple[int, int], dt: Any):
 		if isinstance(self.current_scene, MenuDirectori):
 			self.cur_dir = self.current_scene.handle_click(mouse_pos)
 			if self.cur_dir != None:
-				self.change_scene('menu_txt', self.cur_dir)
-				self.current_scene.take_data()
-				self.current_scene.update_metric(self.width, self.height)
+				self.go_back_to_txt_menu()
 		elif isinstance(self.current_scene, MenuTXT):
 			res = self.current_scene.handle_click(mouse_pos)
 			if res == "Back":
@@ -76,9 +81,7 @@ class GameCenter():
 					self.change_scene('animation', node_map)
 					all_nodes = self.current_scene.init_all()
 					if (all_nodes == 1):
-						self.change_scene('menu_txt', self.cur_dir)
-						self.current_scene.take_data()
-						self.current_scene.update_metric(self.width, self.height)
+						self.go_back_to_txt_menu()
 					else:
 						self.current_scene.update_metric(self.width, self.height)
 						self.solver = Solver(all_nodes,
@@ -88,27 +91,27 @@ class GameCenter():
 											 node_map.end)
 						
 						self.ways = self.solver.yen_algoritm()
-
+						
 						if not self.ways:
-							self.change_scene('menu_txt', self.cur_dir)
-							self.current_scene.take_data()
-							self.current_scene.update_metric(self.width, self.height)
+							self.go_back_to_txt_menu()
+						else:
+							self.schedule_handeler = Schedule_drones(self.ways,
+																	node_map.nb_drones,
+																	node_map.start,
+																	node_map.end)
+							self.schedule_handeler.make_schedule()
+							schedule = self.schedule_handeler.take_schedule()
 
-						self.schedule_handeler = Schedule_drones(self.ways,
-																 node_map.nb_drones,
-																 node_map.start,
-																 node_map.end)
-						self.schedule_handeler.make_schedule()
-						schedule = self.schedule_handeler.take_schedule()
-
-						self.drone_handeler = Animate_drones(schedule,
-															 node_map.nb_drones,
-															 node_map.start,
-															 node_map.end)
-						self.drone_handeler.find_final_step()
-						res_init = self.drone_handeler.drones_handeler(self.width, self.height, self.step, dt)
-						if res_init != -1:
-							self.draw_drones = True
+							self.drone_handeler = Animate_drones(schedule,
+																node_map.nb_drones,
+																node_map.start,
+																node_map.end)
+							self.drone_handeler.find_final_step()
+							res_init = self.drone_handeler.drones_handeler(self.width, self.height, self.step, dt)
+							if res_init != -1:
+								self.draw_drones = True
+							else:
+								self.go_back_to_txt_menu()
 
 	def main_loop(self):
 		pygame.init()
@@ -138,22 +141,18 @@ class GameCenter():
 				elif event.type == pygame.KEYDOWN:
 					if (event.key == pygame.K_ESCAPE
 					    and isinstance(self.current_scene, Animation)):
-						self.draw_drones = False
-						self.step = 1
-						self.change_scene('menu_txt', self.cur_dir)
-						self.current_scene.take_data()
-						self.current_scene.update_metric(self.width, self.height)
+						self.go_back_to_txt_menu()
+					if (event.key == pygame.K_UP and self.draw_drones):
+						self.drone_handeler.add_speed_for_drones()
+					if (event.key == pygame.K_DOWN and self.draw_drones):
+						self.drone_handeler.subtract_speed_for_drones()
 			if self.draw_drones:
 				cur_res = self.drone_handeler.drones_handeler(self.width, self.height, self.step, dt)
-				# print(cur_res)
 				if cur_res == -1:
-					self.draw_drones = False
-					self.step = 1
-					self.change_scene('menu_txt', self.cur_dir)
-					self.current_scene.take_data()
-					self.current_scene.update_metric(self.width, self.height)
+					self.go_back_to_txt_menu()
 				else:
 					self.step += cur_res
+					# print(self.step)
 			self.screen.fill((30, 30, 30))
 			self.drawing_handeler(self.screen)
 			pygame.display.flip()

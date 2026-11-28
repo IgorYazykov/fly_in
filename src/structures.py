@@ -74,17 +74,6 @@ class Nodes_holder(BaseModel):
 	connections: list[Connection] = Field(default_factory=list)
 
 
-# class Drone:
-# 	__slots__ = ("id", "x", "y", "finished", "position")
-
-# 	def __init__(self, id: int, x: int, y: int, finished: bool, position: list[Node]):
-# 		self.id: int = id
-# 		self.x: int = x
-# 		self.y: int = y
-# 		self.finished: bool = finished
-# 		self.position: list[Node | Connection] = position
-
-
 class MenuGeneral(ABC):
 	def __init__(self):
 		self.fileOperator = FileHandeler()

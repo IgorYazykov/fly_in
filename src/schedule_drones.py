@@ -54,6 +54,23 @@ class Schedule_drones():
 
 		return cur_cup < con.max_link_capacity
 
+	def get_another_conections(self, cur_con: Connection) -> list[Connection]:
+		another_conections = []
+
+		for way, _ in self.all_ways:
+			for con in way:
+				if (con != cur_con and con.hub_e == cur_con.hub_e):
+					another_conections.append(con)
+
+		return another_conections
+
+	def get_cur_cup(self, hub: Node, step: int, shift: int) -> int:
+		cur_cup = 0
+		for item in hub.schedule:
+			if item[0] == (step + shift):
+				cur_cup += 1
+		return cur_cup
+
 	def check_target(self, con: Connection, step: int) -> bool:
 		shift = 0
 
@@ -63,14 +80,36 @@ class Schedule_drones():
 			return False
 		
 		if self.check_type_target_hub(con.hub_e):
+			extra_con_to_check = self.get_another_conections(con)
+
+			limit_of_cup = con.hub_e.max_drones
+
+			limit_of_cup -= self.get_cur_cup(con.hub_e, step, shift)
+		
+			if extra_con_to_check:
+				for con in extra_con_to_check:
+					if not self.check_conection_cup(con, step, shift):
+						limit_of_cup -= 1
+				if not limit_of_cup:
+					return False
+			# print(f"limit on step - {step + shift} it is {limit_of_cup}")
 			shift += 1
+
 			if not self.check_conection_cup(con, step, shift):
 				return False
 			# print(f"On this step - {step} we decidet to go to the con")
 			if not self.check_next_node_cup(con.hub_e, step, shift):
 				return False
 			# print(f"On this step - {step} we decidet to go")
-		
+
+			if extra_con_to_check:
+				for con in extra_con_to_check:
+					if not self.check_conection_cup(con, step, shift):
+						limit_of_cup -= 1
+				# print(f"limit on step - {step + shift} it is {limit_of_cup}")
+				if not limit_of_cup:
+					return False
+
 		return True
 
 	def make_note_in_schedule(self,
@@ -145,6 +184,8 @@ class Schedule_drones():
 					# if self.check_type_target_hub(target_con.hub_e):
 					# 	print(f"on step {step} - drone {i} start to move ")
 					cur_node, counter = self.move_to_target(target_con, step, i, schedule_of_drone)
+					# if cur_node == self.end:
+					# 	print(i)
 					step += counter
 				else:
 					posible_ways = []

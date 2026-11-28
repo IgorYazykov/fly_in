@@ -1,0 +1,14 @@
+# Easy Level 2: Simple fork with two paths
+nb_drones: 4
+
+start_hub: start 0 0 [color=green]
+hub: path_a 1 1 [color=blue]
+hub: path_b 1 -1 [color=blue]
+hub: res_zone 2 0 [color=green zone=restricted max_drones=2]
+end_hub: goal 3 0 [color=red]
+
+connection: start-path_a
+connection: start-path_b
+connection: path_a-res_zone
+connection: path_b-res_zone
+connection: res_zone-goal

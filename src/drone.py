@@ -3,7 +3,7 @@ from typing import Any
 import pygame
 
 class Drone:
-	def __init__(self, id: int, x: int, y: int, position: Node):
+	def __init__(self, id: int, x: int, y: int, position: Node, speed: int):
 		self.id: int = id
 		self.x: int = x
 		self.y: int = y
@@ -18,7 +18,7 @@ class Drone:
 		self.have_target: bool = False
 		self.pos_vector: pygame.Vector2 | None = None
 		self.target_vector: pygame.Vector2 | None = None
-		self.speed: int = 100
+		self.speed: int = speed
 
 	def init_all(self) -> int:
 		try:
@@ -36,24 +36,24 @@ class Drone:
 		scale = min(width / base_w, height / base_h)
 		base_drone_size = 100
 		self.drone_size = max(8, int(base_drone_size * scale))
-		if isinstance(self.target, Node):
-			self.center_x = self.position.center_x
-			self.center_y = self.position.center_y
-		else:
+		if isinstance(self.position, Connection):
 			self.center_x = (self.position.hub_s.center_x + self.position.hub_e.center_x) // 2
 			self.center_y = (self.position.hub_s.center_y + self.position.hub_e.center_y) // 2
+		else:
+			self.center_x = self.position.center_x
+			self.center_y = self.position.center_y
 		self.img_drone = pygame.transform.scale(self.img_drone_or, (self.drone_size, self.drone_size))
 		if self.pos_vector == None:
 			self.pos_vector = pygame.Vector2(float(self.center_x), float(self.center_y))
-		if isinstance(self.target, Node):
-			self.target_vector = pygame.Vector2(float(self.target.center_x), float(self.target.center_y))
-		else:
+		if isinstance(self.target, Connection):
 			self.target_vector = pygame.Vector2(float((self.target.hub_s.center_x + self.target.hub_e.center_x) / 2),
-			                                    float((self.target.hub_s.center_y + self.target.hub_e.center_y) / 2))
-
+												float((self.target.hub_s.center_y + self.target.hub_e.center_y) / 2))
+		else:
+			self.target_vector = pygame.Vector2(float(self.target.center_x), float(self.target.center_y))
+			
 	def chek_in_target(self) -> bool:
-		if self.pos_vector.distance_to(self.target_vector) <= 3.0:
-			print(f"coord of drone = {self.pos_vector} and its target = {self.target_vector} and res is {self.pos_vector.distance_to(self.target_vector) <= 3.0}")
+		if self.pos_vector.distance_to(self.target_vector) <= 5.0:
+			# print(f"coord of drone = {self.pos_vector} and its target = {self.target_vector} and res is {self.pos_vector.distance_to(self.target_vector) <= 3.0}")
 			self.position = self.target
 			self.have_target = False
 			return True
@@ -69,10 +69,10 @@ class Drone:
 	def take_target(self, target: Node | Connection) -> None:
 		self.target = target
 		if isinstance(target, Node):
-			print(f"target {target.name} for {self.id}")
+			# print(f"target {target.name} for {self.id}")
 			self.target_vector = pygame.Vector2(float(self.target.center_x), float(self.target.center_y))
 		else:
-			print(f"target {target.hub_s.name}-{target.hub_e.name} for {self.id}")
+			# print(f"target {target.hub_s.name}-{target.hub_e.name} for {self.id}")
 			self.target_vector = pygame.Vector2(float((self.target.hub_s.center_x + self.target.hub_e.center_x) / 2),
 												float((self.target.hub_s.center_y + self.target.hub_e.center_y) / 2))
 		self.have_target = True
@@ -81,3 +81,6 @@ class Drone:
 		half = self.drone_size // 2
 		draw_pos = (int(self.pos_vector.x - half), int(self.pos_vector.y - half))
 		surface.blit(self.img_drone, draw_pos)
+
+	def change_speed(self, new_speed: int) -> None:
+		self.speed = new_speed
