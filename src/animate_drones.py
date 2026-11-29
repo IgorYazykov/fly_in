@@ -1,6 +1,7 @@
 from .structures import Connection, Node
 from .drone import Drone
 from typing import Any
+from .print_output import Print_Logs
 import pygame
 
 
@@ -15,6 +16,7 @@ class Animate_drones():
 		self.final_step: int = 0
 		self.counter_id: int = 0
 		self.cur_speed: int = 100
+		self.logs_handeler: Print_Logs = Print_Logs()
 
 	def update_metric_for_all_drones(self, width: int, height: int) -> None:
 		for drone in self.all_drones:
@@ -37,7 +39,7 @@ class Animate_drones():
 			return
 		for drone in self.all_drones:
 			if drone.position == self.end:
-				print(f"remove drone {drone.id}")
+				# print(f"remove drone {drone.id}")
 				self.all_drones.remove(drone)
 
 	def	draw_drones(self, surface: pygame.Surface):
@@ -58,6 +60,13 @@ class Animate_drones():
 			if target_step == step:
 				return target
 		return None
+
+	def take_logs(self,drone: Drone, target: Connection | Node) -> None:
+		self.logs_handeler.add_element(drone.id, target)
+
+	def replace_all_targets(self) -> None:
+		for drone in self.all_drones:
+			drone.raplace_target()
 
 	def drones_handeler(self, width: int, height: int, step: int, dt: Any) -> int:
 
@@ -83,6 +92,7 @@ class Animate_drones():
 				# 	pass
 				if not target == None:
 					drone.take_target(target)
+					self.take_logs(drone, target)
 			# else:
 			# 	drone.move_to_target(dt)
 
@@ -93,6 +103,8 @@ class Animate_drones():
 
 		if self.all_drones and counter_drones_in_target == len(self.all_drones):
 			self.check_drones()
+			self.logs_handeler.print_log()
+			self.replace_all_targets()
 			# print(f"drones in target {counter_drones_in_target} and all drones{len(self.all_drones)}")
 			return 1
 		return 0

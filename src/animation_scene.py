@@ -24,6 +24,16 @@ class Animation():
 		self.node_map: list[Node] = []
 		self.font_size: int = 0
 		self.img_size: int = 0
+
+		self.rainbow_colors = [
+			(255, 0, 0),
+			(255, 165, 0),
+			(255, 255, 0),
+			(0, 255, 0),
+			(0, 255, 255),
+			(0, 0, 255),
+			(160, 32, 240),
+		]
 	
 
 	def init_all(self) -> list[Node] | int:
@@ -91,7 +101,24 @@ class Animation():
 			node.center_x = start_screen_x + (self.img_size // 2)
 			node.center_y = start_screen_y + (self.img_size // 2)
 			node.size = self.img_size
-		
+
+	def render_rainbow_text(self, font: pygame.font.Font, text: str) -> pygame.Surface:
+		char_surfs = [
+			font.render(ch, True, self.rainbow_colors[i % len(self.rainbow_colors)]).convert_alpha()
+			for i, ch in enumerate(text)
+		]
+
+		total_w = sum(s.get_width() for s in char_surfs)
+		max_h = max(s.get_height() for s in char_surfs)
+
+		result = pygame.Surface((total_w, max_h), pygame.SRCALPHA)
+		x = 0
+		for surf in char_surfs:
+			result.blit(surf, (x, 0))
+			x += surf.get_width()
+
+		return result	
+	
 	def draw_menu(self, surface: pygame.Surface):
 		surface.fill("teal")
 
@@ -120,7 +147,7 @@ class Animation():
 			surface.blit(current_img, img_rect)
 
 			if node.color == "rainbow":
-				text_surf = self.font.render(node.name, True, "green")
+				text_surf = self.render_rainbow_text(self.font, node.name)
 			else:
 				text_surf = self.font.render(node.name, True, node.color)
 			text_rect = text_surf.get_rect(midtop=(node.center_x, img_rect.bottom + 5))

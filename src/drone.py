@@ -54,10 +54,12 @@ class Drone:
 	def chek_in_target(self) -> bool:
 		if self.pos_vector.distance_to(self.target_vector) <= 5.0:
 			# print(f"coord of drone = {self.pos_vector} and its target = {self.target_vector} and res is {self.pos_vector.distance_to(self.target_vector) <= 3.0}")
-			self.position = self.target
-			self.have_target = False
 			return True
 		return False
+
+	def raplace_target(self) -> None:
+		self.position = self.target
+		self.have_target = False
 
 	def move_to_target(self, dt: Any) -> bool:
 		if self.chek_in_target():
