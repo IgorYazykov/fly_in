@@ -152,7 +152,6 @@ class GameCenter():
 					self.go_back_to_txt_menu()
 				else:
 					self.step += cur_res
-					# print(self.step)
 			self.screen.fill((30, 30, 30))
 			self.drawing_handeler(self.screen)
 			pygame.display.flip()

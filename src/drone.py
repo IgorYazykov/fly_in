@@ -52,7 +52,7 @@ class Drone:
 			self.target_vector = pygame.Vector2(float(self.target.center_x), float(self.target.center_y))
 			
 	def chek_in_target(self) -> bool:
-		if self.pos_vector.distance_to(self.target_vector) <= 5.0:
+		if self.pos_vector.distance_to(self.target_vector) <= 10.0:
 			# print(f"coord of drone = {self.pos_vector} and its target = {self.target_vector} and res is {self.pos_vector.distance_to(self.target_vector) <= 3.0}")
 			return True
 		return False
