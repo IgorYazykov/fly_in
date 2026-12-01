@@ -1,158 +1,159 @@
 import pygame
 from typing import Any
-from .menu_scenes import MenuGeneral, MenuDirectori, MenuTXT
-from .animation_scene import Animation
-from .parser import Parser
-from .structures import Nodes_holder, Connection
-from .schedule_drones import Schedule_drones
-from .solver import Solver
-from .animate_drones import Animate_drones
+from .visual import MenuDirectori, MenuTXT, Animation, Animate_drones
+from .scraper import Parser
+from .aditions import Nodes_holder, Connection, MenuGeneral
+from .logic import Schedule_drones, Solver
 
 
 class GameCenter():
-	def __init__(self):
-		self.width = 1280
-		self.height = 700
-		self.scenes: dict = {
-			"menu_dir": MenuDirectori,
-			"menu_txt": MenuTXT,
-			"animation": Animation
-		}
-		self.parser = Parser()
-		self.current_scene: MenuDirectori | MenuTXT | Animation = self.scenes["menu_dir"]()
-		self.screen = pygame.display.set_mode((self.width, self.height), pygame.RESIZABLE)
-		self.cur_dir: Any = None
-		self.solver: Solver | None = None
-		self.ways: list[tuple[list[Connection], float]] = []
-		self.schedule_handeler: Schedule_drones | None = None
-		self.drone_handeler: Animate_drones | None = None
-		self.draw_drones: bool = False
-		self.step: int = 1
+    def __init__(self):
+        self.width = 1280
+        self.height = 700
+        self.scenes: dict = {
+            "menu_dir": MenuDirectori,
+            "menu_txt": MenuTXT,
+            "animation": Animation
+        }
+        self.parser = Parser()
+        self.current_scene: MenuDirectori | MenuTXT | Animation = self.scenes["menu_dir"]()
+        self.screen = pygame.display.set_mode((self.width, self.height), pygame.RESIZABLE)
+        self.cur_dir: Any = None
+        self.solver: Solver | None = None
+        self.ways: list[tuple[list[Connection], float]] = []
+        self.schedule_handeler: Schedule_drones | None = None
+        self.drone_handeler: Animate_drones | None = None
+        self.draw_drones: bool = False
+        self.step: int = 1
 
-	def chenge_of_window(self, x: int, y: int):
-		self.width = x
-		self.height = y
-		if isinstance(self.current_scene, MenuGeneral):
-			self.current_scene.update_metric(self.width, self.height)
-		elif isinstance(self.current_scene, Animation): 
-			self.current_scene.update_metric(self.width, self.height)
-			if self.draw_drones:
-				self.drone_handeler.update_metric_for_all_drones(self.width, self.height)
+    def chenge_of_window(self, x: int, y: int):
+        self.width = x
+        self.height = y
+        if isinstance(self.current_scene, MenuGeneral):
+            self.current_scene.update_metric(self.width, self.height)
+        elif isinstance(self.current_scene, Animation): 
+            self.current_scene.update_metric(self.width, self.height)
+            if self.draw_drones:
+                self.drone_handeler.update_metric_for_all_drones(self.width, self.height)
 
-	def change_scene(self, target_scene: str, data: Any = None):
-		if data == None:
-			self.current_scene = self.scenes[target_scene]()
-		elif isinstance(data, Nodes_holder):
-			self.current_scene = self.scenes[target_scene](data)
-		else:
-			self.current_scene = self.scenes[target_scene](data)
+    def change_scene(self, target_scene: str, data: Any = None):
+        if data == None:
+            self.current_scene = self.scenes[target_scene]()
+        elif isinstance(data, Nodes_holder):
+            self.current_scene = self.scenes[target_scene](data)
+        else:
+            self.current_scene = self.scenes[target_scene](data)
 
-	def drawing_handeler(self, surface: pygame.Surface):
-		if isinstance(self.current_scene, MenuGeneral):
-			self.current_scene.draw_menu(surface)
-		if isinstance(self.current_scene, Animation):
-			self.current_scene.draw_menu(surface)
-			if self.draw_drones:
-				self.drone_handeler.draw_drones(surface)
+    def drawing_handeler(self, surface: pygame.Surface):
+        if isinstance(self.current_scene, MenuGeneral):
+            self.current_scene.draw_menu(surface)
+        if isinstance(self.current_scene, Animation):
+            self.current_scene.draw_menu(surface)
+            if self.draw_drones:
+                self.drone_handeler.draw_drones(surface)
 
-	def go_back_to_txt_menu(self) -> None:
-		self.draw_drones = False
-		self.step = 1
-		self.change_scene('menu_txt', self.cur_dir)
-		self.current_scene.take_data()
-		self.current_scene.update_metric(self.width, self.height)
+    def go_back_to_txt_menu(self) -> None:
+        self.draw_drones = False
+        self.step = 1
+        self.change_scene('menu_txt', self.cur_dir)
+        self.current_scene.take_data()
+        self.current_scene.update_metric(self.width, self.height)
 
-	def game_click_handeler(self, mouse_pos: tuple[int, int], dt: Any):
-		if isinstance(self.current_scene, MenuDirectori):
-			self.cur_dir = self.current_scene.handle_click(mouse_pos)
-			if self.cur_dir != None:
-				self.go_back_to_txt_menu()
-		elif isinstance(self.current_scene, MenuTXT):
-			res = self.current_scene.handle_click(mouse_pos)
-			if res == "Back":
-				self.change_scene('menu_dir')
-				self.current_scene.take_data()
-				self.current_scene.update_metric(self.width, self.height)
-			elif res != None:
-				if self.parser.file_checker(res) == 1:
-					pass
-				else:
-					node_map = self.parser.get_map()
-					self.change_scene('animation', node_map)
-					all_nodes = self.current_scene.init_all()
-					if (all_nodes == 1):
-						self.go_back_to_txt_menu()
-					else:
-						self.current_scene.update_metric(self.width, self.height)
-						self.solver = Solver(all_nodes,
-											 node_map.connections,
-											 node_map.nb_drones,
-											 node_map.start,
-											 node_map.end)
-						
-						self.ways = self.solver.yen_algoritm()
-						
-						if not self.ways:
-							self.go_back_to_txt_menu()
-						else:
-							self.schedule_handeler = Schedule_drones(self.ways,
-																	node_map.nb_drones,
-																	node_map.start,
-																	node_map.end)
-							self.schedule_handeler.make_schedule()
-							schedule = self.schedule_handeler.take_schedule()
+    def lets_start(self, dt: Any) -> None:
+        node_map = self.parser.get_map()
+        self.change_scene('animation', node_map)
+        all_nodes = self.current_scene.init_all()
+        if (all_nodes == 1):
+            self.go_back_to_txt_menu()
+        else:
+            self.current_scene.update_metric(self.width,
+                                                self.height)
+            self.solver = Solver(all_nodes,
+                                    node_map.connections,
+                                    node_map.nb_drones,
+                                    node_map.start,
+                                    node_map.end)
+            
+            self.ways = self.solver.yen_algoritm()
+            
+            if not self.ways:
+                self.go_back_to_txt_menu()
+            else:
+                self.schedule_handeler = Schedule_drones(self.ways,
+                                                        node_map.nb_drones,
+                                                        node_map.start,
+                                                        node_map.end)
+                self.schedule_handeler.make_schedule()
+                schedule = self.schedule_handeler.take_schedule()
 
-							self.drone_handeler = Animate_drones(schedule,
-																node_map.nb_drones,
-																node_map.start,
-																node_map.end)
-							self.drone_handeler.find_final_step()
-							res_init = self.drone_handeler.drones_handeler(self.width, self.height, self.step, dt)
-							if res_init != -1:
-								self.draw_drones = True
-							else:
-								self.go_back_to_txt_menu()
+                self.drone_handeler = Animate_drones(schedule,
+                                                    node_map.nb_drones,
+                                                    node_map.start,
+                                                    node_map.end)
+                self.drone_handeler.find_final_step()
+                res_init = self.drone_handeler.drones_handeler(self.width, self.height, self.step, dt)
+                if res_init != -1:
+                    self.draw_drones = True
+                else:
+                    self.go_back_to_txt_menu()
 
-	def main_loop(self):
-		pygame.init()
-		clock = pygame.time.Clock()
-		running = True
-		self.current_scene.take_data()
-		self.current_scene.update_metric(self.width, self.height)
-		sys_window = pygame.Window.from_display_module()
-		sys_window.minimum_size = (900, 600)
-	
-		while running:
-			dt = clock.tick(60) / 1000.0
-			for event in pygame.event.get():
-				if event.type == pygame.QUIT:
-					running = False
-				elif event.type == pygame.WINDOWRESIZED:
-					self.chenge_of_window(event.x, event.y)
-				elif event.type == pygame.MOUSEBUTTONDOWN:
-					if event.button == 1:
-						self.game_click_handeler(event.pos, dt)
-					if (isinstance(self.current_scene, MenuTXT)
-					    and event.button == 4):
-						self.current_scene.handle_scroll_up()
-					if (isinstance(self.current_scene, MenuTXT)
-					    and event.button == 5):
-						self.current_scene.handle_scroll_down()
-				elif event.type == pygame.KEYDOWN:
-					if (event.key == pygame.K_ESCAPE
-					    and isinstance(self.current_scene, Animation)):
-						self.go_back_to_txt_menu()
-					if (event.key == pygame.K_UP and self.draw_drones):
-						self.drone_handeler.add_speed_for_drones()
-					if (event.key == pygame.K_DOWN and self.draw_drones):
-						self.drone_handeler.subtract_speed_for_drones()
-			if self.draw_drones:
-				cur_res = self.drone_handeler.drones_handeler(self.width, self.height, self.step, dt)
-				if cur_res == -1:
-					self.go_back_to_txt_menu()
-				else:
-					self.step += cur_res
-			self.screen.fill((30, 30, 30))
-			self.drawing_handeler(self.screen)
-			pygame.display.flip()
-		pygame.quit()
+    def game_click_handeler(self, mouse_pos: tuple[int, int], dt: Any):
+        if isinstance(self.current_scene, MenuDirectori):
+            self.cur_dir = self.current_scene.handle_click(mouse_pos)
+            if self.cur_dir != None:
+                self.go_back_to_txt_menu()
+        elif isinstance(self.current_scene, MenuTXT):
+            res = self.current_scene.handle_click(mouse_pos)
+            if res == "Back":
+                self.change_scene('menu_dir')
+                self.current_scene.take_data()
+                self.current_scene.update_metric(self.width, self.height)
+            elif res != None:
+                if self.parser.file_checker(res) == 1:
+                    pass
+                else:
+                    self.lets_start(dt)
+
+    def main_loop(self):
+        pygame.init()
+        clock = pygame.time.Clock()
+        running = True
+        self.current_scene.take_data()
+        self.current_scene.update_metric(self.width, self.height)
+        sys_window = pygame.Window.from_display_module()
+        sys_window.minimum_size = (900, 600)
+    
+        while running:
+            dt = clock.tick(60) / 1000.0
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    running = False
+                elif event.type == pygame.WINDOWRESIZED:
+                    self.chenge_of_window(event.x, event.y)
+                elif event.type == pygame.MOUSEBUTTONDOWN:
+                    if event.button == 1:
+                        self.game_click_handeler(event.pos, dt)
+                    if (isinstance(self.current_scene, MenuTXT)
+                        and event.button == 4):
+                        self.current_scene.handle_scroll_up()
+                    if (isinstance(self.current_scene, MenuTXT)
+                        and event.button == 5):
+                        self.current_scene.handle_scroll_down()
+                elif event.type == pygame.KEYDOWN:
+                    if (event.key == pygame.K_ESCAPE
+                        and isinstance(self.current_scene, Animation)):
+                        self.go_back_to_txt_menu()
+                    if (event.key == pygame.K_UP and self.draw_drones):
+                        self.drone_handeler.add_speed_for_drones()
+                    if (event.key == pygame.K_DOWN and self.draw_drones):
+                        self.drone_handeler.subtract_speed_for_drones()
+            if self.draw_drones:
+                cur_res = self.drone_handeler.drones_handeler(self.width, self.height, self.step, dt)
+                if cur_res == -1:
+                    self.go_back_to_txt_menu()
+                else:
+                    self.step += cur_res
+            self.screen.fill((30, 30, 30))
+            self.drawing_handeler(self.screen)
+            pygame.display.flip()
+        pygame.quit()
