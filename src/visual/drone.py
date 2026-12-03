@@ -19,9 +19,7 @@ class Drone:
         self.target: Node | Connection = position
         self.img_drone_or_1: pygame.Surface | None = None
         self.img_drone_or_2: pygame.Surface | None = None
-        # self.img_drone_1: pygame.Surface | None = None
-        # self.img_drone_2: pygame.Surface | None = None
-        self.img_drone_list: pygame.Surface | None = None
+        self.img_drone_list: list[pygame.Surface] | None = None
         self.drone_size: int = 0
         self.in_hub: bool = True
         self.have_target: bool = False
@@ -55,12 +53,13 @@ class Drone:
         else:
             self.center_x = self.position.center_x
             self.center_y = self.position.center_y
-        self.img_drone_list = [pygame.transform.scale(self.img_drone_or_1,
-                                                      (self.drone_size,
-                                                       self.drone_size)),
-                               pygame.transform.scale(self.img_drone_or_2,
-                                                      (self.drone_size,
-                                                       self.drone_size))]
+        if self.img_drone_or_1 is not None and self.img_drone_or_2 is not None:
+            self.img_drone_list = [pygame.transform.scale(self.img_drone_or_1,
+                                                        (self.drone_size,
+                                                        self.drone_size)),
+                                pygame.transform.scale(self.img_drone_or_2,
+                                                        (self.drone_size,
+                                                        self.drone_size))]
         if self.pos_vector is None:
             self.pos_vector = pygame.Vector2(float(self.center_x),
                                              float(self.center_y))
@@ -75,7 +74,9 @@ class Drone:
                                                 float(self.target.center_y))
 
     def chek_in_target(self) -> bool:
-        if self.pos_vector.distance_to(self.target_vector) <= 10.0:
+        if (self.pos_vector is not None
+            and self.target_vector is not None
+            and self.pos_vector.distance_to(self.target_vector) <= 10.0):
             return True
         return False
 
@@ -84,26 +85,29 @@ class Drone:
         self.have_target = False
 
     def move_to_target(self, dt: Any) -> bool:
+        if self.pos_vector is None or self.target_vector is None:
+            return False
         if self.chek_in_target():
             # self.pos_vector = self.pos_vector.copy()
             return True
         self.pos_vector = self.pos_vector.move_towards(
             self.target_vector, self.speed * dt)
         return False
+        
 
     def take_target(self, target: Node | Connection) -> None:
         self.target = target
         if isinstance(target, Node):
             # print(f"target {target.name} for {self.id}")
             self.target_vector = pygame.Vector2(
-                float(self.target.center_x),
-                float(self.target.center_y))
-        else:
+                float(target.center_x),
+                float(target.center_y))
+        elif isinstance(target, Connection):
             self.target_vector = pygame.Vector2(
-                float((self.target.hub_s.center_x
-                       + self.target.hub_e.center_x) / 2),
-                float((self.target.hub_s.center_y
-                       + self.target.hub_e.center_y) / 2))
+                float((target.hub_s.center_x
+                       + target.hub_e.center_x) / 2),
+                float((target.hub_s.center_y
+                       + target.hub_e.center_y) / 2))
         self.have_target = True
 
     def draw(self, surface: pygame.Surface) -> None:
@@ -112,9 +116,11 @@ class Drone:
         else:
             self.current_frame += 1
         half = self.drone_size // 2
-        draw_pos = (int(self.pos_vector.x - half),
-                    int(self.pos_vector.y - half))
-        surface.blit(self.img_drone_list[self.current_frame], draw_pos)
+        if self.pos_vector is not None:
+            draw_pos = (int(self.pos_vector.x - half),
+                        int(self.pos_vector.y - half))
+        if self.img_drone_list is not None:
+            surface.blit(self.img_drone_list[self.current_frame], draw_pos)
 
     def change_speed(self, new_speed: int) -> None:
         self.speed = new_speed

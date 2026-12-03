@@ -89,8 +89,8 @@ class Solver():
 
     def mark_node_in_way(self, way: list[tuple[Node, Node]] | None):
         if not way:
-            for way in self.all_ways:
-                for step_con in way[0]:
+            for finded_way in self.all_ways:
+                for step_con in finded_way[0]:
                     step_con.hub_e.checked = True
                     step_con.hub_s.checked = True
         else:
@@ -103,12 +103,13 @@ class Solver():
                         start_node: Node | None) -> list[Connection]:
         unvisited_ne = MyHeap()
         not_in_target = True
-        way = []
+        way: list[tuple[Node, Node]] = []
         if start_node is None:
             current_nod = self.start_hub
         else:
             current_nod = start_node
-            way = part_of_way
+            if part_of_way is not None:
+                way = part_of_way
         current_nod.g_score = 0
 
         while not_in_target:
@@ -117,10 +118,11 @@ class Solver():
                 self.put_neighbors_to_heap(all_heighbords,
                                            unvisited_ne,
                                            current_nod)
-            from_node, current_nod = unvisited_ne.take_target()
-            if not current_nod:
+            from_node, next_node = unvisited_ne.take_target()
+            if from_node is None or next_node is None:
                 self.mark_node_in_way(way)
                 return []
+            current_nod = next_node
             way.append((from_node, current_nod))
             if current_nod == self.end_hub:
                 not_in_target = False

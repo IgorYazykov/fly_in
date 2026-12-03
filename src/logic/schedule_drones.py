@@ -22,10 +22,11 @@ class Schedule_drones():
 
     def take_cur_con(self,
                      way: list[Connection],
-                     cur_node: Node) -> Connection:
+                     cur_node: Node) -> Connection | None:
         for con in way:
             if cur_node == con.hub_s:
                 return con
+        return None
 
     def check_next_node_cup(self,
                             hub: Node,
@@ -160,7 +161,9 @@ class Schedule_drones():
                        step: int,
                        cur_price: float,
                        target_con: Connection,
-                       posible_ways: list) -> bool:
+                       posible_ways: list[tuple[
+                             list[Connection], float
+                             ]]) -> bool:
         for way, price in self.all_ways:
             for con in way:
                 if con == target_con:
@@ -186,13 +189,16 @@ class Schedule_drones():
         self.sorting_ways_by_price()
 
         for i in range(self.nb_drones):
-            schedule_of_drone = []
+            schedule_of_drone: list[tuple[Node | Connection, int]]= []
             step = 1
             way, price = self.all_ways[0]
             cur_node = self.start
 
             while step < 100 and cur_node != self.end:
                 target_con = self.take_cur_con(way, cur_node)
+                if target_con is None:
+                    print("Problem way detected!")
+                    return
                 if self.check_target(target_con, step):
                     # if self.check_type_target_hub(target_con.hub_e):
                     # 	print(f"on step {step} - drone {i} start to move ")
@@ -204,7 +210,9 @@ class Schedule_drones():
                     # 	print(i)
                     step += counter
                 else:
-                    posible_ways = []
+                    posible_ways: list[tuple[
+                             list[Connection], float
+                             ]] = []
                     if self.try_change_way(step,
                                            price,
                                            target_con,

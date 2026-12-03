@@ -7,7 +7,7 @@ from .logic import Schedule_drones, Solver
 
 
 class GameCenter():
-    def __init__(self):
+    def __init__(self) -> None:
         self.width = 1280
         self.height = 700
         self.scenes: dict = {
@@ -26,17 +26,17 @@ class GameCenter():
         self.draw_drones: bool = False
         self.step: int = 1
 
-    def chenge_of_window(self, x: int, y: int):
+    def chenge_of_window(self, x: int, y: int) -> None:
         self.width = x
         self.height = y
         if isinstance(self.current_scene, MenuGeneral):
             self.current_scene.update_metric(self.width, self.height)
         elif isinstance(self.current_scene, Animation): 
             self.current_scene.update_metric(self.width, self.height)
-            if self.draw_drones:
+            if self.draw_drones and self.drone_handeler is not None:
                 self.drone_handeler.update_metric_for_all_drones(self.width, self.height)
 
-    def change_scene(self, target_scene: str, data: Any = None):
+    def change_scene(self, target_scene: str, data: Any = None) -> None:
         if data == None:
             self.current_scene = self.scenes[target_scene]()
         elif isinstance(data, Nodes_holder):
@@ -44,26 +44,30 @@ class GameCenter():
         else:
             self.current_scene = self.scenes[target_scene](data)
 
-    def drawing_handeler(self, surface: pygame.Surface):
+    def drawing_handeler(self, surface: pygame.Surface) -> None:
         if isinstance(self.current_scene, MenuGeneral):
             self.current_scene.draw_menu(surface)
         if isinstance(self.current_scene, Animation):
             self.current_scene.draw_menu(surface)
-            if self.draw_drones:
+            if self.draw_drones and self.drone_handeler is not None:
                 self.drone_handeler.draw_drones(surface)
 
     def go_back_to_txt_menu(self) -> None:
         self.draw_drones = False
         self.step = 1
         self.change_scene('menu_txt', self.cur_dir)
-        self.current_scene.take_data()
-        self.current_scene.update_metric(self.width, self.height)
+        if isinstance(self.current_scene, MenuGeneral):
+            self.current_scene.take_data()
+            self.current_scene.update_metric(self.width, self.height)
 
     def lets_start(self, dt: Any) -> None:
         node_map = self.parser.get_map()
         self.change_scene('animation', node_map)
-        all_nodes = self.current_scene.init_all()
-        if (all_nodes == 1):
+        if isinstance(self.current_scene, Animation):
+            all_nodes = self.current_scene.init_all()
+        else:
+            self.go_back_to_txt_menu()
+        if (all_nodes == 1 or not isinstance(all_nodes, list)):
             self.go_back_to_txt_menu()
         else:
             self.current_scene.update_metric(self.width,
@@ -97,7 +101,7 @@ class GameCenter():
                 else:
                     self.go_back_to_txt_menu()
 
-    def game_click_handeler(self, mouse_pos: tuple[int, int], dt: Any):
+    def game_click_handeler(self, mouse_pos: tuple[int, int], dt: Any) -> None:
         if isinstance(self.current_scene, MenuDirectori):
             self.cur_dir = self.current_scene.handle_click(mouse_pos)
             if self.cur_dir != None:
@@ -114,14 +118,15 @@ class GameCenter():
                 else:
                     self.lets_start(dt)
 
-    def main_loop(self):
+    def main_loop(self) -> None:
         pygame.init()
         clock = pygame.time.Clock()
         running = True
-        self.current_scene.take_data()
-        self.current_scene.update_metric(self.width, self.height)
-        sys_window = pygame.Window.from_display_module()
-        sys_window.minimum_size = (900, 600)
+        if isinstance(self.current_scene, MenuGeneral):
+            self.current_scene.take_data()
+            self.current_scene.update_metric(self.width, self.height)
+        # sys_window = pygame._sdl2.video.Window.from_display_module()
+        # sys_window.minimum_size = (900, 600)
     
         while running:
             dt = clock.tick(60) / 1000.0
@@ -129,7 +134,13 @@ class GameCenter():
                 if event.type == pygame.QUIT:
                     running = False
                 elif event.type == pygame.WINDOWRESIZED:
-                    self.chenge_of_window(event.x, event.y)
+                    min_w, min_h = 900, 600
+                    new_w = max(min_w, event.x)
+                    new_h = max(min_h, event.y)
+                    if (new_w, new_h) != (event.x, event.y):
+                        self.screen = pygame.display.set_mode((new_w, new_h), pygame.RESIZABLE)
+                    self.chenge_of_window(new_w, new_h)
+                    # self.chenge_of_window(event.x, event.y)
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     if event.button == 1:
                         self.game_click_handeler(event.pos, dt)
@@ -143,11 +154,13 @@ class GameCenter():
                     if (event.key == pygame.K_ESCAPE
                         and isinstance(self.current_scene, Animation)):
                         self.go_back_to_txt_menu()
-                    if (event.key == pygame.K_UP and self.draw_drones):
-                        self.drone_handeler.add_speed_for_drones()
-                    if (event.key == pygame.K_DOWN and self.draw_drones):
-                        self.drone_handeler.subtract_speed_for_drones()
-            if self.draw_drones:
+                    if (event.key == pygame.K_UP and self.draw_drones
+                        and self.drone_handeler is not None):
+                         self.drone_handeler.add_speed_for_drones()
+                    if (event.key == pygame.K_DOWN and self.draw_drones
+                        and self.drone_handeler is not None):
+                         self.drone_handeler.subtract_speed_for_drones()
+            if self.draw_drones and self.drone_handeler is not None:
                 cur_res = self.drone_handeler.drones_handeler(self.width, self.height, self.step, dt)
                 if cur_res == -1:
                     self.go_back_to_txt_menu()

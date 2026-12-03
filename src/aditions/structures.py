@@ -45,7 +45,7 @@ class Node(BaseModel):
     size: int = 0
     center_x: int = Field(default=0)
     center_y: int = Field(default=0)
-    color: ColorType = Field(default="white")
+    color: ColorType = Field(default=ColorType.WHITE)
     zone: ZoneType | None = None
     max_drones: int = Field(default=1, gt=0)
     g_score: float = float('inf')

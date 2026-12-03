@@ -20,7 +20,7 @@ class Animation():
         self.img_hub_prior: pygame.Surface | None = None
         self.img_hub_block: pygame.Surface | None = None
 
-        self.font = None
+        self.font: pygame.font.Font | None = None
         self.node_map: list[Node] = []
         self.font_size: int = 0
         self.img_size: int = 0
@@ -93,18 +93,26 @@ class Animation():
                                  + margin_w * (numb_nodes_row - 1)))/2)
 
         # Calculating of size for current window size
-        self.img_start = pygame.transform.scale(
-            self.img_start_or, (self.img_size, self.img_size))
-        self.img_end = pygame.transform.scale(
-            self.img_end_or, (self.img_size, self.img_size))
-        self.img_hub_norm = pygame.transform.scale(
-            self.img_hub_norm_or, (self.img_size, self.img_size))
-        self.img_hub_rest = pygame.transform.scale(
-            self.img_hub_rest_or, (self.img_size, self.img_size))
-        self.img_hub_prior = pygame.transform.scale(
-            self.img_hub_prior_or, (self.img_size, self.img_size))
-        self.img_hub_block = pygame.transform.scale(
-            self.img_hub_block_or, (self.img_size, self.img_size))
+        if (
+            self.img_start_or is not None
+            and self.img_end_or is not None
+            and self.img_hub_norm_or is not None
+            and self.img_hub_rest_or is not None
+            and self.img_hub_prior_or is not None
+            and self.img_hub_block_or is not None
+        ):
+            self.img_start = pygame.transform.scale(
+                self.img_start_or, (self.img_size, self.img_size))
+            self.img_end = pygame.transform.scale(
+                self.img_end_or, (self.img_size, self.img_size))
+            self.img_hub_norm = pygame.transform.scale(
+                self.img_hub_norm_or, (self.img_size, self.img_size))
+            self.img_hub_rest = pygame.transform.scale(
+                self.img_hub_rest_or, (self.img_size, self.img_size))
+            self.img_hub_prior = pygame.transform.scale(
+                self.img_hub_prior_or, (self.img_size, self.img_size))
+            self.img_hub_block = pygame.transform.scale(
+                self.img_hub_block_or, (self.img_size, self.img_size))
 
         for node in self.node_map:
 
@@ -170,6 +178,9 @@ class Animation():
                 current_img = self.img_hub_rest
             else:
                 current_img = self.img_hub_norm
+
+            if current_img is None or self.font is None:
+                continue
 
             img_rect = current_img.get_rect(center=(node.center_x,
                                                     node.center_y))
