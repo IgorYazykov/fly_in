@@ -38,17 +38,17 @@ class Animation():
     def init_all(self) -> list[Node] | int:
         try:
             self.img_start_or = pygame.image.load(
-                "src/img/start-png-44879.png")
+                "src/img/Start.png")
             self.img_end_or = pygame.image.load(
-                "src/img/finished-png-33595.png")
+                "src/img/End.png")
             self.img_hub_norm_or = pygame.image.load(
-                "src/img/square-png-25133.png")
+                "src/img/normal.png")
             self.img_hub_rest_or = pygame.image.load(
-                "src/img/triangle-png-42421.png")
+                "src/img/restricted.png")
             self.img_hub_prior_or = pygame.image.load(
-                "src/img/circle-png-25307.png")
+                "src/img/priority.png")
             self.img_hub_block_or = pygame.image.load(
-                "src/img/image.png")
+                "src/img/blocked.png")
         except pygame.error as err:
             print(err)
             return (1)

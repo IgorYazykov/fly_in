@@ -1,0 +1,6 @@
+- {file}
+- dublicate of coordinate
+- start_hub: start 0 0 [color=green zone=priority] - start_hub can`t be with blocked type of zone!
+- end_hub: goal 3 0 [color=red]]
+- connetion: start-waypoint1 [max_link_capacity=1]
+- star_hub: start 0 0 [color=green]
