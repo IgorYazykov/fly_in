@@ -50,10 +50,11 @@ class Parser(BaseModel):
                                       for node
                                       in self.tmp_map.nodes),
                                     self.tmp_map.end.name]):
-            print(f'Dyplicate of name - "{parts_of_atr[0]}"'
+            print(f'Duplikat of name - "{parts_of_atr[0]}"'
                   f'\nOn the line - {nb_line}'
                   f'\nIn the file "{file}"\n')
             return (1)
+
         new_node.name = parts_of_atr[0]
 
         if (self.validator.coord_take(parts_of_atr[1],
@@ -68,7 +69,19 @@ class Parser(BaseModel):
                                          nb_line) == 1):
             return (1)
 
+        if self.validator.check_dub_of_coord(new_node,
+                                             self.tmp_map) == 1:
+            print('Duplikat of coordinates detected'
+                  f'\nOn the line - {nb_line}'
+                  f'\nIn the file "{file}"\n')
+            return (1)
+
         if len(parts_of_atr) > 3:
+            if (parts_of_atr[3].count("[") - parts_of_atr[3].count("]") != 0):
+                print(f'Incorrect metadata - "{parts_of_atr[3]}"'
+                      f'\nOn the line - {nb_line}'
+                      f'\nIn the file "{file}"\n')
+                return (1)
             list_metadata = parts_of_atr[3].strip("[]").split(" ")
             if len(list_metadata) > 3:
                 print(f'Incorrect metadata - "{list_metadata}"'
@@ -169,14 +182,14 @@ class Parser(BaseModel):
                         except Exception:
                             print(f'Number of drons must be '
                                   'integer and more then 0!'
-                                  f'\nOn the line - {line + 1}\nIn file '
-                                  '"{file}"\n')
+                                  f'\nOn the line - {line + 1}'
+                                  f'\nIn file "{file}"\n')
                             return (1)
                     else:
                         print(f'"{file}" has not "nb_drones" on first line!'
                               f'\nOn the line - {line + 1}')
                         return (1)
-                if text[line].startswith('start_hub:'):
+                elif text[line].startswith('start_hub:'):
                     if self.check_hubs(
                        text[line],
                        'start_hub',
@@ -184,7 +197,7 @@ class Parser(BaseModel):
                        file,
                        (line + 1)) == 1:
                         return (1)
-                if text[line].startswith('end_hub:'):
+                elif text[line].startswith('end_hub:'):
                     if self.check_hubs(
                        text[line],
                        'end_hub',
@@ -192,7 +205,7 @@ class Parser(BaseModel):
                        file,
                        (line + 1)) == 1:
                         return (1)
-                if text[line].startswith('hub:'):
+                elif text[line].startswith('hub:'):
                     if self.check_hubs(
                        text[line],
                        'hub',
@@ -201,13 +214,19 @@ class Parser(BaseModel):
                        (line + 1)) == 1:
                         return (1)
 
-                if text[line].startswith('connection:'):
+                elif text[line].startswith('connection:'):
                     if not sequence_area:
                         sequence_area = True
                     if self.conection_checker(file,
                                               text[line],
                                               (line + 1)) == 1:
                         return (1)
+
+                else:
+                    print(f'Incorect line - {text[line]}'
+                          f'\nOn the line - {line + 1}'
+                          f'\nIn file "{file}"\n')
+                    return (1)
 
         return (0)
 

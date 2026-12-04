@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from typing import Any
-from ..aditions import Node, Connection, Nodes_holder
+from ..aditions import Node, Connection, Nodes_holder, ZoneType
 
 
 class Validator(BaseModel):
@@ -95,8 +95,14 @@ class Validator(BaseModel):
                     return self.dub_error_in_meta(data_parts[0], file, nb_line)
                 if (type_hub == 'start_hub'
                    or type_hub == 'end_hub'
-                   and data_parts[1] == 'blocked'):
-                    print(f'{type_hub} can`t be with blocked type of zone!'
+                   and (
+                        ZoneType.NORMAL in data_parts[1]
+                        or ZoneType.BLOCKED in data_parts[1]
+                        or ZoneType.RESTRICTED in data_parts[1]
+                        or ZoneType.PRIORITY in data_parts[1]
+                   )):
+                    print(f'{type_hub} can`t be with {data_parts[1]} '
+                          'type of zone!'
                           f'\nOn the line - {nb_line}'
                           f'\nIn the file "{file}"\n')
                     return (1)
@@ -201,4 +207,21 @@ class Validator(BaseModel):
                   f'\nOn the line - {nb_line}'
                   f'\nIn the file "{file}"\n')
             return (1)
+        return (0)
+
+    def check_dub_of_coord(self,
+                           new_node: Node,
+                           map_holder: Nodes_holder) -> int:
+        if ((new_node.x == map_holder.start.x
+           and new_node.y == map_holder.start.y
+           and map_holder.start.name)
+           or (new_node.x == map_holder.end.x
+           and new_node.y == map_holder.end.y
+           and map_holder.end.name)):
+            return (1)
+        for node in map_holder.nodes:
+            if (new_node.x == node.x
+               and new_node.y == node.y
+               and node.name):
+                return (1)
         return (0)
