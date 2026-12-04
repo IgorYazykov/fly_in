@@ -155,12 +155,6 @@ class Solver():
             final_price = way[0][-1].hub_e.g_score
             updated_ways.append((way[0], final_price))
 
-        # for way in updated_ways:
-        # 	for con in way[0]:
-        # 		print(f"{con.hub_s.name} -> {con.hub_e.name}")
-        # 	print(f"{way[1]}")
-        # 	print("---------------")
-
         return updated_ways
 
     def yen_algoritm(self) -> list[tuple[list[Connection], float]]:
@@ -168,11 +162,6 @@ class Solver():
         if not find_way:
             print("Map hasn`t a solution!")
             return []
-
-        # for con in find_way:
-        # 	print(f"{con.hub_s.name} -> {con.hub_e.name}
-        # / {con.hub_s.g_score} -> {con.hub_e.g_score}")
-        # print("---------------")
 
         self.all_ways.append((find_way, 0))
 
@@ -184,21 +173,6 @@ class Solver():
             posible_pass = self.a_star_algoritm(part_way, part_way[-1][1])
             if not posible_pass:
                 continue
-            # for con in posible_pass:
-            # 	print(f"{con.hub_s.name} -> {con.hub_e.name}
-            # / {con.hub_s.g_score} -> {con.hub_e.g_score}")
-            # print("---------------")
             self.all_ways.append((posible_pass, 0))
 
         return self.calculate_g_score()
-
-        # for way in self.all_ways:
-        # 	for con in way[0]:
-        # 		print(f"{con.hub_s.name} -> {con.hub_e.name}
-        # / {con.hub_s.g_score} -> {con.hub_e.g_score}")
-        # 	print("---------------")
-        # for way in self.all_ways:
-        # 	for con in way[0]:
-        # 		print(f"{con.hub_s.name} -> {con.hub_e.name}")
-        # 	print(f"{way[1]}")
-        # 	print("---------------")

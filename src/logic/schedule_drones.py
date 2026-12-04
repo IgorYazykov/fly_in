@@ -39,9 +39,6 @@ class Schedule_drones():
         for item in hub.schedule:
             if item[0] == (step + shift):
                 cur_cup += 1
-        # if self.check_type_target_hub(hub):
-        # 	print(f"on step {step + shift} -
-        # cup eqval {cur_cup} and all chedule: {hub.schedule}")
 
         return cur_cup < hub.max_drones
 
@@ -97,21 +94,17 @@ class Schedule_drones():
                         limit_of_cup -= 1
                 if not limit_of_cup:
                     return False
-            # print(f"limit on step - {step + shift} it is {limit_of_cup}")
             shift += 1
 
             if not self.check_conection_cup(con, step, shift):
                 return False
-            # print(f"On this step - {step} we decidet to go to the con")
             if not self.check_next_node_cup(con.hub_e, step, shift):
                 return False
-            # print(f"On this step - {step} we decidet to go")
 
             if extra_con_to_check:
                 for con in extra_con_to_check:
                     if not self.check_conection_cup(con, step, shift):
                         limit_of_cup -= 1
-                # print(f"limit on step - {step + shift} it is {limit_of_cup}")
                 if not limit_of_cup:
                     return False
 
@@ -201,14 +194,10 @@ class Schedule_drones():
                     print("Problem way detected!")
                     return
                 if self.check_target(target_con, step):
-                    # if self.check_type_target_hub(target_con.hub_e):
-                    # 	print(f"on step {step} - drone {i} start to move ")
                     cur_node, counter = self.move_to_target(target_con,
                                                             step,
                                                             i,
                                                             schedule_of_drone)
-                    # if cur_node == self.end:
-                    # 	print(i)
                     step += counter
                 else:
                     posible_ways: list[tuple[
@@ -226,14 +215,6 @@ class Schedule_drones():
                                           schedule_of_drone)
                         step += 1
             self.schedule.append(schedule_of_drone)
-
-            # for elem, step in schedule_of_drone:
-            # 	if isinstance(elem, Node):
-            # 		print(f"cur-node: {elem.name} on step - {step}")
-            # 	else:
-            # 		print(f"cur-node: {elem.hub_s.name}
-            # -{elem.hub_e.name} on step - {step}")
-            # print("-------------")
 
     def take_schedule(self) -> list[list[tuple[Node | Connection, int]]]:
         return self.schedule

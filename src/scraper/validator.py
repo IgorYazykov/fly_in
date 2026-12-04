@@ -178,8 +178,6 @@ class Validator(BaseModel):
                           f'\nOn the line - {nb_line}'
                           f'\nIn file "{file}"\n')
                     return (1)
-        # connection.hub_s = self.return_target_node(names[0], tmp_map)
-        # connection.hub_e = self.return_target_node(names[1], tmp_map)
         res_s = self.return_target_node(names[0], tmp_map)
         if res_s is None:
             return (1)

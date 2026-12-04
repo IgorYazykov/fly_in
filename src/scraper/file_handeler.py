@@ -43,18 +43,6 @@ class FileHandeler():
         if not self.recived_maps:
             print(f"'{target_dir}' has not '.txt' files!\n")
 
-        # for i in range(len(recived_levels)):
-        # 	pass_to_files = [file for file in recived_levels[i].iterdir()
-        # if file.is_file() and file.suffix == '.txt']
-        # 	if not pass_to_files:
-        # 		print(f"'{self.names_levels[i]}' has not '.txt' files!\n")
-        # 		self.names_levels[i] = None
-        # 	else:
-        # 		self.target_files.append(pass_to_files)
-        # self.names_levels = [level for level in self.names_levels if level]
-        # if not self.target_files:
-        # 	raise Exception('All level directories don`t have ".txt" files!' )
-
     def take_maps(self) -> list[Any]:
         return self.recived_maps
 

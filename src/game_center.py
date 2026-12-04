@@ -131,8 +131,6 @@ class GameCenter():
         if isinstance(self.current_scene, MenuGeneral):
             self.current_scene.take_data()
             self.current_scene.update_metric(self.width, self.height)
-        # sys_window = pygame._sdl2.video.Window.from_display_module()
-        # sys_window.minimum_size = (900, 600)
 
         while running:
             dt = clock.tick(60) / 1000.0
