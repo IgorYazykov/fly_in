@@ -53,9 +53,9 @@ class Animate_drones():
                 if item[1] > self.final_step:
                     self.final_step = item[1]
 
-    def take_targets(self, id, step) -> Node | Connection | None:
+    def take_targets(self, id: int, step: int) -> Node | Connection | None:
         for target, target_step in self.schedule[id]:
-            if target_step == step:
+            if target_step == step and isinstance(target, (Node, Connection)):
                 return target
         return None
 

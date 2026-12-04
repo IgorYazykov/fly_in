@@ -3,6 +3,7 @@ from typing import Any
 from ..aditions import Node, Connection, Nodes_holder
 from .validator import Validator
 
+
 class Parser(BaseModel):
     model_config = ConfigDict(validate_assignment=True)
     validator: Validator = Field(default_factory=Validator)
@@ -33,7 +34,7 @@ class Parser(BaseModel):
             return (1)
         parts_of_atr = parts[1].strip().split(" ", maxsplit=3)
 
-        if (len(parts_of_atr) > 4 or len(parts_of_atr) < 3 ):
+        if (len(parts_of_atr) > 4 or len(parts_of_atr) < 3):
             print(f'Wrong amount of argument in line: "{line}"'
                   f'\nOn the line - {nb_line}'
                   f'\nIn the file "{file}"\n')
@@ -45,12 +46,14 @@ class Parser(BaseModel):
             return (1)
         if any(parts_of_atr[0]
                in name for name in [self.tmp_map.start.name,
-                                    *(node.name for node in self.tmp_map.nodes),
+                                    *(node.name
+                                      for node
+                                      in self.tmp_map.nodes),
                                     self.tmp_map.end.name]):
             print(f'Dyplicate of name - "{parts_of_atr[0]}"'
                   f'\nOn the line - {nb_line}'
                   f'\nIn the file "{file}"\n')
-            return(1)
+            return (1)
         new_node.name = parts_of_atr[0]
 
         if (self.validator.coord_take(parts_of_atr[1],
@@ -132,7 +135,6 @@ class Parser(BaseModel):
         self.tmp_map.connections.append(connection)
         return (0)
 
-
     def file_checker(self, file: Any) -> int:
         with open(file) as f:
             data = f.read()
@@ -140,14 +142,14 @@ class Parser(BaseModel):
                 print(f'"{file}" is empty!\n')
                 return (1)
 
-            text = []
-            for line in data.splitlines():
-                line_s = line.strip()
+            text: list[str] = []
+            for raw_line in data.splitlines():
+                line_s = raw_line.strip()
                 if "#" in line_s:
                     if line_s.index("#") == 0:
                         continue
                     else:
-                        line_s = line_s.split('#', maxsplit = 1)[0]
+                        line_s = line_s.split('#', maxsplit=1)[0]
                 if not line_s:
                     continue
                 text.append(line_s)
@@ -161,7 +163,7 @@ class Parser(BaseModel):
             for line in range(len(text)):
                 if line == 0:
                     if text[line].startswith('nb_drones:'):
-                        text_elem = text[line].split(":", maxsplit = 1)
+                        text_elem = text[line].split(":", maxsplit=1)
                         try:
                             self.tmp_map.nb_drones = int(text_elem[1].strip())
                         except Exception:
@@ -176,28 +178,28 @@ class Parser(BaseModel):
                         return (1)
                 if text[line].startswith('start_hub:'):
                     if self.check_hubs(
-                        text[line],
-                        'start_hub',
-                        sequence_area,
-                        file,
-                        (line + 1)) == 1:
-                         return (1)
+                       text[line],
+                       'start_hub',
+                       sequence_area,
+                       file,
+                       (line + 1)) == 1:
+                        return (1)
                 if text[line].startswith('end_hub:'):
                     if self.check_hubs(
-                        text[line],
-                        'end_hub',
-                        sequence_area,
-                        file,
-                        (line + 1)) == 1:
-                         return (1)
+                       text[line],
+                       'end_hub',
+                       sequence_area,
+                       file,
+                       (line + 1)) == 1:
+                        return (1)
                 if text[line].startswith('hub:'):
                     if self.check_hubs(
-                        text[line],
-                        'hub',
-                        sequence_area,
-                        file,
-                        (line + 1)) == 1:
-                         return (1)
+                       text[line],
+                       'hub',
+                       sequence_area,
+                       file,
+                       (line + 1)) == 1:
+                        return (1)
 
                 if text[line].startswith('connection:'):
                     if not sequence_area:

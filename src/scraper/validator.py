@@ -2,6 +2,7 @@ from pydantic import BaseModel
 from typing import Any
 from ..aditions import Node, Connection, Nodes_holder
 
+
 class Validator(BaseModel):
     def coord_take(self,
                    coord: str,
@@ -93,8 +94,8 @@ class Validator(BaseModel):
                 else:
                     return self.dub_error_in_meta(data_parts[0], file, nb_line)
                 if (type_hub == 'start_hub'
-                    or type_hub == 'end_hub'
-                    and data_parts[1] == 'blocked'):
+                   or type_hub == 'end_hub'
+                   and data_parts[1] == 'blocked'):
                     print(f'{type_hub} can`t be with blocked type of zone!'
                           f'\nOn the line - {nb_line}'
                           f'\nIn the file "{file}"\n')
@@ -111,7 +112,7 @@ class Validator(BaseModel):
                       f'\nIn the file "{file}"\n')
                 return (1)
         return (0)
-        
+
     def check_spec_lines(self,
                          text: list[str],
                          file: Any,
@@ -155,8 +156,8 @@ class Validator(BaseModel):
                                nb_line: int) -> int:
         for name in names:
             if (name not in [node.name for node in tmp_map.nodes]
-                and (name != tmp_map.start.name
-                and name != tmp_map.end.name)):
+               and (name != tmp_map.start.name
+               and name != tmp_map.end.name)):
                 print(f'It`s  wrong name "{name}"! It not exist in hubs.'
                       f'\nOn the line - {nb_line}'
                       f'\nIn file "{file}"\n')
@@ -164,9 +165,9 @@ class Validator(BaseModel):
         if tmp_map.connections:
             for con in tmp_map.connections:
                 if ((names[0] == con.hub_s.name
-                    and names[1] == con.hub_e.name)
-                    or (names[1] == con.hub_s.name
-                    and names[0] == con.hub_e.name)):
+                   and names[1] == con.hub_e.name)
+                   or (names[1] == con.hub_s.name
+                   and names[0] == con.hub_e.name)):
                     print(f'Connection with names"{names}", already exist!'
                           f'\nOn the line - {nb_line}'
                           f'\nIn file "{file}"\n')
@@ -174,10 +175,10 @@ class Validator(BaseModel):
         # connection.hub_s = self.return_target_node(names[0], tmp_map)
         # connection.hub_e = self.return_target_node(names[1], tmp_map)
         res_s = self.return_target_node(names[0], tmp_map)
-        if res_s == None:
+        if res_s is None:
             return (1)
         res_e = self.return_target_node(names[1], tmp_map)
-        if res_e == None:
+        if res_e is None:
             return (1)
         connection.hub_s = res_s
         connection.hub_e = res_e

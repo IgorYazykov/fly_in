@@ -84,15 +84,15 @@ class MenuGeneral(ABC):
         self.list_text_rect: list[Any] = []
 
     @abstractmethod
-    def take_data(self):
+    def take_data(self) -> None:
         pass
 
     @abstractmethod
-    def update_metric(self, width: int, height: int):
+    def update_metric(self, width: int, height: int) -> None:
         pass
 
     @abstractmethod
-    def draw_menu(self, surface: pygame.Surface):
+    def draw_menu(self, surface: pygame.Surface) -> None:
         pass
 
     @abstractmethod

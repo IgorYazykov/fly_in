@@ -40,7 +40,8 @@ class Schedule_drones():
             if item[0] == (step + shift):
                 cur_cup += 1
         # if self.check_type_target_hub(hub):
-        # 	print(f"on step {step + shift} - cup eqval {cur_cup} and all chedule: {hub.schedule}")
+        # 	print(f"on step {step + shift} -
+        # cup eqval {cur_cup} and all chedule: {hub.schedule}")
 
         return cur_cup < hub.max_drones
 
@@ -189,7 +190,7 @@ class Schedule_drones():
         self.sorting_ways_by_price()
 
         for i in range(self.nb_drones):
-            schedule_of_drone: list[tuple[Node | Connection, int]]= []
+            schedule_of_drone: list[tuple[Node | Connection, int]] = []
             step = 1
             way, price = self.all_ways[0]
             cur_node = self.start
@@ -230,7 +231,8 @@ class Schedule_drones():
             # 	if isinstance(elem, Node):
             # 		print(f"cur-node: {elem.name} on step - {step}")
             # 	else:
-            # 		print(f"cur-node: {elem.hub_s.name}-{elem.hub_e.name} on step - {step}")
+            # 		print(f"cur-node: {elem.hub_s.name}
+            # -{elem.hub_e.name} on step - {step}")
             # print("-------------")
 
     def take_schedule(self) -> list[list[tuple[Node | Connection, int]]]:

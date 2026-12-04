@@ -54,12 +54,11 @@ class Drone:
             self.center_x = self.position.center_x
             self.center_y = self.position.center_y
         if self.img_drone_or_1 is not None and self.img_drone_or_2 is not None:
-            self.img_drone_list = [pygame.transform.scale(self.img_drone_or_1,
-                                                        (self.drone_size,
-                                                        self.drone_size)),
-                                pygame.transform.scale(self.img_drone_or_2,
-                                                        (self.drone_size,
-                                                        self.drone_size))]
+            self.img_drone_list = [
+                pygame.transform.scale(
+                    self.img_drone_or_1, (self.drone_size, self.drone_size)),
+                pygame.transform.scale(
+                    self.img_drone_or_2, (self.drone_size, self.drone_size))]
         if self.pos_vector is None:
             self.pos_vector = pygame.Vector2(float(self.center_x),
                                              float(self.center_y))
@@ -75,8 +74,8 @@ class Drone:
 
     def chek_in_target(self) -> bool:
         if (self.pos_vector is not None
-            and self.target_vector is not None
-            and self.pos_vector.distance_to(self.target_vector) <= 10.0):
+           and self.target_vector is not None
+           and self.pos_vector.distance_to(self.target_vector) <= 10.0):
             return True
         return False
 
@@ -93,7 +92,6 @@ class Drone:
         self.pos_vector = self.pos_vector.move_towards(
             self.target_vector, self.speed * dt)
         return False
-        
 
     def take_target(self, target: Node | Connection) -> None:
         self.target = target

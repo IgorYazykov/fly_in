@@ -7,15 +7,15 @@ class FileHandeler():
     def __init__(self) -> None:
         self.recived_levels: list[Any] = []
         self.names_levels: list[str] = []
-        self.recived_maps:list[Any] = []
+        self.recived_maps: list[Any] = []
         self.names_maps: list[str] = []
 
     def dir_finder(self) -> None:
-        levels = Path('maps_test')
+        levels = Path('maps')
         if not levels.is_dir():
             raise Exception('Directory "maps" is not exist!')
 
-        dirs = [file for file in levels.iterdir() if file.is_dir() == True]
+        dirs = [file for file in levels.iterdir() if file.is_dir() is True]
         if not dirs:
             raise Exception('Map - directory is not have subdirectories!')
         levels_name = ['challenger', 'easy', 'hard', 'medium', 'custom']
@@ -44,7 +44,8 @@ class FileHandeler():
             print(f"'{target_dir}' has not '.txt' files!\n")
 
         # for i in range(len(recived_levels)):
-        # 	pass_to_files = [file for file in recived_levels[i].iterdir() if file.is_file() and file.suffix == '.txt']
+        # 	pass_to_files = [file for file in recived_levels[i].iterdir()
+        # if file.is_file() and file.suffix == '.txt']
         # 	if not pass_to_files:
         # 		print(f"'{self.names_levels[i]}' has not '.txt' files!\n")
         # 		self.names_levels[i] = None

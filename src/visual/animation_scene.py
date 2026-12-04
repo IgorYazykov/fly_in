@@ -3,7 +3,7 @@ import pygame
 
 
 class Animation():
-    def __init__(self, node_map) -> None:
+    def __init__(self, node_map: Nodes_holder) -> None:
         self.node_map_holder: Nodes_holder = node_map
 
         self.img_start_or: pygame.Surface | None = None
