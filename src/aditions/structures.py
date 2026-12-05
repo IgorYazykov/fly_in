@@ -50,7 +50,7 @@ class Node(BaseModel):
     max_drones: int = Field(default=1, gt=0)
     g_score: float = float('inf')
     checked: bool = False
-    schedule: list[tuple[int, int]] = Field(default_factory=list)
+    schedule: dict[int, int] = Field(default_factory=dict)
 
 
 class Connection(BaseModel):
@@ -58,7 +58,7 @@ class Connection(BaseModel):
     hub_s: Node = Field(default_factory=Node)
     hub_e: Node = Field(default_factory=Node)
     max_link_capacity: int = Field(default=1, gt=0)
-    schedule: list[tuple[int, int]] = Field(default_factory=list)
+    schedule: dict[int, int] = Field(default_factory=dict)
 
 
 class Nodes_holder(BaseModel):

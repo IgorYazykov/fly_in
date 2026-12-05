@@ -2,7 +2,7 @@ import pygame
 from typing import Any
 from .visual import MenuDirectori, MenuTXT, Animation, Animate_drones
 from .scraper import Parser
-from .aditions import Nodes_holder, Connection, MenuGeneral
+from .aditions import Nodes_holder, Connection, MenuGeneral, Print_Logs
 from .logic import Schedule_drones, Solver
 
 
@@ -27,6 +27,8 @@ class GameCenter():
         self.drone_handeler: Animate_drones | None = None
         self.draw_drones: bool = False
         self.step: int = 1
+        self.anim_of_drones_to_be: bool = False
+        self.log_handeler: Print_Logs = Print_Logs()
 
     def chenge_of_window(self, x: int, y: int) -> None:
         self.width = x
@@ -63,8 +65,33 @@ class GameCenter():
             self.current_scene.take_data()
             self.current_scene.update_metric(self.width, self.height)
 
+    def draw_everything(self, node_map: Nodes_holder, dt: float) -> None:
+        self.schedule_handeler = Schedule_drones(self.ways,
+                                                 node_map.nb_drones,
+                                                 node_map.start,
+                                                 node_map.end)
+        self.schedule_handeler.make_schedule()
+        schedule = self.schedule_handeler.take_schedule()
+        if self.anim_of_drones_to_be:
+            self.drone_handeler = Animate_drones(schedule,
+                                                 node_map.nb_drones,
+                                                 node_map.start,
+                                                 node_map.end)
+            self.drone_handeler.find_final_step()
+            res_init = self.drone_handeler.drones_handeler(self.width,
+                                                           self.height,
+                                                           self.step,
+                                                           dt)
+            if res_init != -1:
+                self.draw_drones = True
+            else:
+                self.go_back_to_txt_menu()
+        else:
+            self.log_handeler.print_all_logs(schedule)
+
     def lets_start(self, dt: float) -> None:
         node_map = self.parser.get_map()
+        self.anim_of_drones_to_be = self.parser.let_there_be_anim()
         self.change_scene('animation', node_map)
         if isinstance(self.current_scene, Animation):
             all_nodes = self.current_scene.init_all()
@@ -86,26 +113,7 @@ class GameCenter():
             if not self.ways:
                 self.go_back_to_txt_menu()
             else:
-                self.schedule_handeler = Schedule_drones(self.ways,
-                                                         node_map.nb_drones,
-                                                         node_map.start,
-                                                         node_map.end)
-                self.schedule_handeler.make_schedule()
-                schedule = self.schedule_handeler.take_schedule()
-
-                self.drone_handeler = Animate_drones(schedule,
-                                                     node_map.nb_drones,
-                                                     node_map.start,
-                                                     node_map.end)
-                self.drone_handeler.find_final_step()
-                res_init = self.drone_handeler.drones_handeler(self.width,
-                                                               self.height,
-                                                               self.step,
-                                                               dt)
-                if res_init != -1:
-                    self.draw_drones = True
-                else:
-                    self.go_back_to_txt_menu()
+                self.draw_everything(node_map, dt)
 
     def game_click_handeler(self, mouse_pos: tuple[int, int], dt: Any) -> None:
         if isinstance(self.current_scene, MenuDirectori):

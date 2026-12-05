@@ -179,9 +179,6 @@ class Parser(BaseModel):
                         text_elem = text[line].split(":", maxsplit=1)
                         try:
                             self.tmp_map.nb_drones = int(text_elem[1].strip())
-                            if self.tmp_map.nb_drones > 1000:
-                                print("Sorry, but it`s too much!")
-                                return (1)
                         except Exception:
                             print(f'Number of drons must be '
                                   'integer and more then 0!'
@@ -235,3 +232,9 @@ class Parser(BaseModel):
 
     def get_map(self) -> Nodes_holder:
         return self.tmp_map
+
+    def let_there_be_anim(self) -> bool:
+        if self.tmp_map.nb_drones > 1000:
+            print("Sorry, but it`s too much!")
+            return False
+        return True

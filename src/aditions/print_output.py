@@ -73,3 +73,11 @@ class Print_Logs:
             print(self.string_of_step)
             self.string_of_step = ""
             self.counter += 1
+
+    def print_all_logs(self,
+                       schedule: dict[
+                           int, list[tuple[Node | Connection, int]]]) -> None:
+        for item in schedule.values():
+            for target, dron_id in item:
+                self.add_element(dron_id, target)
+            self.print_log()

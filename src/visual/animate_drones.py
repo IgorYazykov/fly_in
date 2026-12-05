@@ -6,11 +6,12 @@ import pygame
 
 class Animate_drones():
     def __init__(self,
-                 schedule: list[list[tuple[Node | Connection, int]]],
+                 schedule: dict[int, list[tuple[Node | Connection, int]]],
                  nb_drones: int,
                  start: Node,
                  end: Node) -> None:
-        self.schedule: list[list[tuple[Node | Connection, int]]] = schedule
+        self.schedule: dict[
+            int, list[tuple[Node | Connection, int]]] = schedule
         self.nb_drones: int = nb_drones
         self.all_drones: list[Drone] = []
         self.start: Node = start
@@ -48,16 +49,7 @@ class Animate_drones():
             drone.draw(surface)
 
     def find_final_step(self) -> None:
-        for way in self.schedule:
-            for item in way:
-                if item[1] > self.final_step:
-                    self.final_step = item[1]
-
-    def take_targets(self, id: int, step: int) -> Node | Connection | None:
-        for target, target_step in self.schedule[id]:
-            if target_step == step and isinstance(target, (Node, Connection)):
-                return target
-        return None
+        self.final_step = next(reversed(self.schedule))
 
     def take_logs(self, drone: Drone, target: Connection | Node) -> None:
         self.logs_handeler.add_element(drone.id, target)
@@ -66,16 +58,30 @@ class Animate_drones():
         for drone in self.all_drones:
             drone.raplace_target()
 
+    def find_new_id(self, step: int) -> None:
+        item_sch = self.schedule.get(step, [])
+        if not item_sch:
+            return
+        max_id = max(item[1] for item in item_sch)
+        numb_new_drones = max_id + 1 - self.counter_id
+        if numb_new_drones <= 0:
+            return
+        for _ in range(numb_new_drones):
+            self.create_new_drone()
+
+    def take_targets(self, id: int, step: int) -> Node | Connection | None:
+        for elem, drone_id in self.schedule.get(step, ()):
+            if drone_id == id and isinstance(elem, (Node, Connection)):
+                return elem
+        return None
+
     def drones_handeler(self,
                         width: int,
                         height: int,
                         step: int,
                         dt: Any) -> int:
-        for id in range(self.counter_id, self.nb_drones):
-            if self.take_targets(id, step) is not None:
-                if self.create_new_drone() == 1:
-                    return -1
-                self.update_metric_for_all_drones(width, height)
+        self.find_new_id(step)
+        self.update_metric_for_all_drones(width, height)
 
         for drone in self.all_drones:
             if not drone.have_target:

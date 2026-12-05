@@ -12,7 +12,7 @@ class Schedule_drones():
         self.start: Node = start
         self.end: Node = end
         # count of list it is number of the drone
-        self.schedule: list[list[tuple[Node | Connection, int]]] = []
+        self.schedule: dict[int, list[tuple[Node | Connection, int]]] = {}
 
     def sorting_ways_by_price(self) -> None:
         self.all_ways.sort(key=lambda x: x[1])
@@ -35,10 +35,7 @@ class Schedule_drones():
         if not hub.schedule:
             return True
 
-        cur_cup = 0
-        for item in hub.schedule:
-            if item[0] == (step + shift):
-                cur_cup += 1
+        cur_cup = hub.schedule.get(step + shift, 0)
 
         return cur_cup < hub.max_drones
 
@@ -49,10 +46,7 @@ class Schedule_drones():
         if not con.schedule:
             return True
 
-        cur_cup = 0
-        for item in con.schedule:
-            if item[0] == (step + shift):
-                cur_cup += 1
+        cur_cup = con.schedule.get(step + shift, 0)
 
         return cur_cup < con.max_link_capacity
 
@@ -65,13 +59,6 @@ class Schedule_drones():
                     another_conections.append(con)
 
         return another_conections
-
-    def get_cur_cup(self, hub: Node, step: int, shift: int) -> int:
-        cur_cup = 0
-        for item in hub.schedule:
-            if item[0] == (step + shift):
-                cur_cup += 1
-        return cur_cup
 
     def check_target(self, con: Connection, step: int) -> bool:
         shift = 0
@@ -86,13 +73,12 @@ class Schedule_drones():
 
             limit_of_cup = con.hub_e.max_drones
 
-            limit_of_cup -= self.get_cur_cup(con.hub_e, step, shift)
+            limit_of_cup -= con.hub_e.schedule.get(step + shift, 0)
 
             if extra_con_to_check:
-                for con in extra_con_to_check:
-                    if not self.check_conection_cup(con, step, shift):
-                        limit_of_cup -= 1
-                if not limit_of_cup:
+                for extra_con in extra_con_to_check:
+                    limit_of_cup -= extra_con.schedule.get(step + shift, 0)
+                if limit_of_cup <= 0:
                     return False
             shift += 1
 
@@ -102,10 +88,9 @@ class Schedule_drones():
                 return False
 
             if extra_con_to_check:
-                for con in extra_con_to_check:
-                    if not self.check_conection_cup(con, step, shift):
-                        limit_of_cup -= 1
-                if not limit_of_cup:
+                for extra_con in extra_con_to_check:
+                    limit_of_cup -= extra_con.schedule.get(step + shift, 0)
+                if limit_of_cup <= 0:
                     return False
 
         return True
@@ -113,43 +98,35 @@ class Schedule_drones():
     def make_note_in_schedule(self,
                               elem: Node | Connection,
                               step: int,
-                              schedule_of_drone: list[tuple[
-                                  Node | Connection, int
-                                  ]]) -> None:
-        item = (elem, step)
-        schedule_of_drone.append(item)
+                              drone_id: int) -> None:
+        self.schedule.setdefault(step, []).append((elem, drone_id))
 
     def move_to_target(self,
                        con: Connection,
                        step: int,
-                       drone_id: int,
-                       schedule_of_drone: list[tuple[
-                           Node | Connection, int
-                           ]]) -> tuple[Node, int]:
+                       drone_id: int) -> tuple[Node, int]:
         counter = 0
-        con.schedule.append((step + counter, drone_id))
+        con.schedule[step + counter] = (
+            con.schedule.get(step + counter, 0) + 1)
         if self.check_type_target_hub(con.hub_e):
-            self.make_note_in_schedule(con, step, schedule_of_drone)
+            self.make_note_in_schedule(con, step, drone_id)
             counter += 1
         self.make_note_in_schedule(con.hub_e,
                                    step + counter,
-                                   schedule_of_drone)
-        con.hub_e.schedule.append((step + counter, drone_id))
+                                   drone_id)
+        con.hub_e.schedule[step + counter] = (
+            con.hub_e.schedule.get(step + counter, 0) + 1)
         counter += 1
         return con.hub_e, counter
 
     def wait_in_node(self,
                      node: Node,
                      step: int,
-                     drone_id: int,
-                     schedule_of_drone: list[tuple[
-                         Node | Connection, int
-                         ]]) -> None:
+                     drone_id: int) -> None:
         if node == self.start:
             return
-        item = (step, drone_id)
-        node.schedule.append(item)
-        self.make_note_in_schedule(node, step, schedule_of_drone)
+        node.schedule[step] = node.schedule.get(step, 0) + 1
+        self.make_note_in_schedule(node, step, drone_id)
 
     def try_change_way(self,
                        step: int,
@@ -183,12 +160,11 @@ class Schedule_drones():
         self.sorting_ways_by_price()
 
         for i in range(self.nb_drones):
-            schedule_of_drone: list[tuple[Node | Connection, int]] = []
             step = 1
             way, price = self.all_ways[0]
             cur_node = self.start
 
-            while step < 100 and cur_node != self.end:
+            while cur_node != self.end:
                 target_con = self.take_cur_con(way, cur_node)
                 if target_con is None:
                     print("Problem way detected!")
@@ -196,8 +172,7 @@ class Schedule_drones():
                 if self.check_target(target_con, step):
                     cur_node, counter = self.move_to_target(target_con,
                                                             step,
-                                                            i,
-                                                            schedule_of_drone)
+                                                            i)
                     step += counter
                 else:
                     posible_ways: list[tuple[
@@ -211,10 +186,8 @@ class Schedule_drones():
                     else:
                         self.wait_in_node(cur_node,
                                           step,
-                                          i,
-                                          schedule_of_drone)
+                                          i)
                         step += 1
-            self.schedule.append(schedule_of_drone)
 
-    def take_schedule(self) -> list[list[tuple[Node | Connection, int]]]:
+    def take_schedule(self) -> dict[int, list[tuple[Node | Connection, int]]]:
         return self.schedule
